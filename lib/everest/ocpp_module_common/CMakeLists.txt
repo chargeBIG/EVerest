@@ -59,6 +59,7 @@ target_link_libraries(ocpp_module_common
         everest::ocpp
         everest::framework
     PRIVATE
+        everest::external_energy_limits
         everest::ocpp_conversions
         nlohmann_json_schema_validator::validator
 )
