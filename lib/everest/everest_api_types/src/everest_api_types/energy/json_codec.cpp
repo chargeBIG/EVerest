@@ -59,13 +59,13 @@ void to_json(json& j, PhaseCurrentsWithSource const& k) noexcept {
 void from_json(const json& j, PhaseCurrentsWithSource& k) {
     k.source = j.at("source");
     if (j.contains("L1")) {
-        k.L1.emplace(j.at("L1"));
+        k.L1.emplace(json_number<float>(j.at("L1")));
     }
     if (j.contains("L2")) {
-        k.L2.emplace(j.at("L2"));
+        k.L2.emplace(json_number<float>(j.at("L2")));
     }
     if (j.contains("L3")) {
-        k.L3.emplace(j.at("L3"));
+        k.L3.emplace(json_number<float>(j.at("L3")));
     }
 }
 
@@ -87,13 +87,13 @@ void to_json(json& j, PhasePowersWithSource const& k) noexcept {
 void from_json(const json& j, PhasePowersWithSource& k) {
     k.source = j.at("source");
     if (j.contains("L1")) {
-        k.L1.emplace(j.at("L1"));
+        k.L1.emplace(json_number<float>(j.at("L1")));
     }
     if (j.contains("L2")) {
-        k.L2.emplace(j.at("L2"));
+        k.L2.emplace(json_number<float>(j.at("L2")));
     }
     if (j.contains("L3")) {
-        k.L3.emplace(j.at("L3"));
+        k.L3.emplace(json_number<float>(j.at("L3")));
     }
 }
 
@@ -498,19 +498,19 @@ void to_json(json& j, OptimizerTarget const& k) noexcept {
 
 void from_json(const json& j, OptimizerTarget& k) {
     if (j.contains("energy_amount_needed")) {
-        k.energy_amount_needed.emplace(j.at("energy_amount_needed"));
+        k.energy_amount_needed.emplace(json_number<float>(j.at("energy_amount_needed")));
     }
     if (j.contains("charge_to_max_percent")) {
-        k.charge_to_max_percent.emplace(j.at("charge_to_max_percent"));
+        k.charge_to_max_percent.emplace(json_number<float>(j.at("charge_to_max_percent")));
     }
     if (j.contains("car_battery_soc")) {
-        k.car_battery_soc.emplace(j.at("car_battery_soc"));
+        k.car_battery_soc.emplace(json_number<float>(j.at("car_battery_soc")));
     }
     if (j.contains("leave_time")) {
-        k.leave_time.emplace(j.at("leave_time"));
+        k.leave_time.emplace(date_time_from_json(j.at("leave_time")));
     }
     if (j.contains("price_limit")) {
-        k.price_limit.emplace(j.at("price_limit"));
+        k.price_limit.emplace(json_number<float>(j.at("price_limit")));
     }
     if (j.contains("full_autonomy")) {
         k.full_autonomy.emplace(j.at("full_autonomy"));
