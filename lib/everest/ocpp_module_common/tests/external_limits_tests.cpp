@@ -75,7 +75,7 @@ TEST(MostRestrictivePhaseValue, SmallestDischargeMagnitude) {
     EXPECT_FLOAT_EQ(most_restrictive_phase_value(-20.F, -8.F, -10.F), -8.F);
 }
 
-TEST(ToExternalLimits, WattsSumOverUsedPhases) {
+TEST(ToExternalLimits, WattsPerPhaseImportAndSummedExportAndSetpoint) {
     auto period = make_period(0, 3500.F, -1000.F);
     period.limit_L2 = 3500.F;
     period.limit_L3 = 3500.F;
@@ -90,11 +90,16 @@ TEST(ToExternalLimits, WattsSumOverUsedPhases) {
         to_external_limits(make_schedule(ChargingRateUnitEnum::W, {period}), START_TIME, SOURCE, SETPOINT_PRIORITY);
 
     ASSERT_EQ(limits.schedule_import.size(), 1);
-    ASSERT_TRUE(limits.schedule_import[0].limits_to_leaves.total_power_W.has_value());
-    EXPECT_FLOAT_EQ(limits.schedule_import[0].limits_to_leaves.total_power_W->value, 7000.F);
-    EXPECT_EQ(limits.schedule_import[0].limits_to_leaves.total_power_W->source, SOURCE);
-    ASSERT_TRUE(limits.schedule_import[0].limits_to_leaves.ac_max_phase_count.has_value());
-    EXPECT_EQ(limits.schedule_import[0].limits_to_leaves.ac_max_phase_count->value, 2);
+    const auto& import = limits.schedule_import[0].limits_to_leaves;
+    ASSERT_TRUE(import.total_power_W.has_value());
+    EXPECT_FLOAT_EQ(import.total_power_W->value, 10500.F);
+    EXPECT_EQ(import.total_power_W->source, SOURCE);
+    ASSERT_TRUE(import.ac_max_power_per_phase_W.has_value());
+    EXPECT_FLOAT_EQ(import.ac_max_power_per_phase_W->L1.value(), 3500.F);
+    EXPECT_FLOAT_EQ(import.ac_max_power_per_phase_W->L2.value(), 3500.F);
+    EXPECT_FLOAT_EQ(import.ac_max_power_per_phase_W->L3.value(), 3500.F);
+    ASSERT_TRUE(import.ac_max_phase_count.has_value());
+    EXPECT_EQ(import.ac_max_phase_count->value, 2);
 
     ASSERT_EQ(limits.schedule_export.size(), 1);
     ASSERT_TRUE(limits.schedule_export[0].limits_to_leaves.total_power_W.has_value());
@@ -107,7 +112,7 @@ TEST(ToExternalLimits, WattsSumOverUsedPhases) {
     EXPECT_FLOAT_EQ(limits.schedule_setpoints[0].setpoint->total_power_W.value(), 3000.F);
 }
 
-TEST(ToExternalLimits, AmpsLowestPhaseValue) {
+TEST(ToExternalLimits, AmpsPerPhaseImportAndLowestPhaseExportAndSetpoint) {
     auto period = make_period(0, 16.F, -20.F);
     period.limit_L2 = 10.F;
     period.limit_L3 = 12.F;
@@ -124,7 +129,11 @@ TEST(ToExternalLimits, AmpsLowestPhaseValue) {
     ASSERT_EQ(limits.schedule_import.size(), 1);
     const auto& import = limits.schedule_import[0].limits_to_leaves;
     ASSERT_TRUE(import.ac_max_current_A.has_value());
-    EXPECT_FLOAT_EQ(import.ac_max_current_A->value, 10.F);
+    EXPECT_FLOAT_EQ(import.ac_max_current_A->value, 16.F);
+    ASSERT_TRUE(import.ac_max_current_per_phase_A.has_value());
+    EXPECT_FLOAT_EQ(import.ac_max_current_per_phase_A->L1.value(), 16.F);
+    EXPECT_FLOAT_EQ(import.ac_max_current_per_phase_A->L2.value(), 10.F);
+    EXPECT_FLOAT_EQ(import.ac_max_current_per_phase_A->L3.value(), 12.F);
     ASSERT_TRUE(import.ac_max_phase_count.has_value());
     EXPECT_EQ(import.ac_max_phase_count->value, 3);
     EXPECT_FALSE(import.total_power_W.has_value());

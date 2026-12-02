@@ -139,8 +139,9 @@ This module makes use of the following commands of this interface:
   different sources. It therefore contains an argument **priority** in order to override the status if required. OCPP2 uses a priority of 5000, which is
   mid-range.
 * **set_external_limits** to apply power or ampere limits at the EVSE received by the CSMS using the SmartCharging feature profile. Limits become
-  import limits, OCPP 2.1 discharge limits export limits and setpoints are forwarded as setpoints. Per-phase values of an OCPP 2.1
-  period are summed up for W and collapse to the most restrictive phase for A. Libocpp contains the
+  import limits, OCPP 2.1 discharge limits export limits and setpoints are forwarded as setpoints. Per-phase limits of an OCPP 2.1
+  period are passed on per phase (see below); per-phase discharge limits and setpoints are summed up for W and collapse to the
+  most restrictive phase for A. Libocpp contains the
   business logic to calculate the composite schedule for received charging profiles. This module gets notified in case charging profiles are added,
   changed, or cleared. When notified, this module requests the composite schedule from libocpp and publishes the result via the provided
   :ref:`ocpp_generic <handwritten_ocpp201_provides-ocpp_generic>` interface implementation. The duration of the composite schedule can be configured by the configuration parameter
@@ -401,6 +402,15 @@ the `external_energy_limits` interface. In addition, the config parameter `Compo
 the composite schedule also in case no charging profiles have been changed. The configuration parameter `RequestCompositeScheduleDurationS` defines 
 the duration in seconds of the requested composite schedules starting now. The value configured for `RequestCompositeScheduleDurationS` shall be greater
 than the value configured for `CompositeScheduleIntervalS` because otherwise time periods could be missed by the application.
+
+A composite schedule period with both ``limit_L2`` and ``limit_L3`` (OCPP 2.1) takes ``limit`` as the limit for L1; with only one
+of them ``limit`` keeps its meaning (per phase in ampere, the sum of all phases in watt) and the one given lowers its own phase.
+
+- In ampere the per phase limits are passed on as ``ac_max_current_per_phase_A``. With both given, ``ac_max_current_A`` is the
+  highest of the three, so a consumer that does not read the per phase limits applies the highest phase limit to every phase.
+- In watt the per phase limits are passed on as ``ac_max_power_per_phase_W``, which the EnergyManager converts to per phase
+  currents with its nominal voltage. ``total_power_W`` is what a symmetric load may draw within every phase: three times the
+  lowest of the three with both given, else ``limit``, and at most three times a lone ``limit_L2`` or ``limit_L3``.
 
 Device model implementation details
 ===================================

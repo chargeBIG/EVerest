@@ -3,6 +3,8 @@
 
 #include <everest/ocpp_module_common/external_limits.hpp>
 
+#include <everest/external_energy_limits/external_energy_limits.hpp>
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -50,11 +52,21 @@ std::optional<types::energy::ScheduleReqEntry> create_limits_entry(const std::st
         return std::nullopt;
     }
 
+    types::energy::LimitsReq limits_req;
+    if (unit == ChargingRateUnitEnum::A) {
+        external_energy_limits::set_current_limit(limits_req, period.limit.value(), period.limit_L2, period.limit_L3,
+                                                  source);
+    } else {
+        external_energy_limits::set_power_limit(limits_req, period.limit.value(), period.limit_L2, period.limit_L3,
+                                                source);
+    }
+    if (period.numberPhases.has_value()) {
+        limits_req.ac_max_phase_count = {period.numberPhases.value(), source};
+    }
+
     types::energy::ScheduleReqEntry entry;
     entry.timestamp = timestamp;
-    entry.limits_to_leaves = to_limits_req(
-        unit, phase_aware_value(unit, period.limit.value(), period.limit_L2, period.limit_L3, period.numberPhases),
-        period.numberPhases, source);
+    entry.limits_to_leaves = limits_req;
     return entry;
 }
 
